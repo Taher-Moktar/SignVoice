@@ -1,0 +1,207 @@
+.dict-page { overflow-x: hidden; padding-top: 80px; }
+
+.dict-hero {
+  position: relative;
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+  padding: 80px 40px;
+  text-align: center;
+  overflow: hidden;
+}
+
+.dict-hero-bg {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+
+.dict-hero-content { position: relative; z-index: 1; max-width: 600px; margin: 0 auto; }
+
+.dict-tag {
+  display: inline-block;
+  background: rgba(37,99,235,0.2);
+  color: #93c5fd;
+  padding: 6px 14px;
+  border-radius: 50px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+.dict-hero h1 {
+  font-size: 2.8rem;
+  font-weight: 800;
+  color: white;
+  margin-bottom: 12px;
+  letter-spacing: -1px;
+}
+
+.dict-hero p {
+  color: rgba(255,255,255,0.65);
+  font-size: 1rem;
+  margin-bottom: 28px;
+}
+
+.dict-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: white;
+  border-radius: 12px;
+  padding: 12px 16px;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.dict-search svg { color: #94a3b8; flex-shrink: 0; }
+
+.dict-search input {
+  border: none;
+  outline: none;
+  font-size: 0.9rem;
+  color: #0f172a;
+  flex: 1;
+  background: transparent;
+}
+
+.dict-body { padding: 60px 40px; max-width: 1200px; margin: 0 auto; }
+
+.dict-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  margin-bottom: 48px;
+}
+
+.sign-card {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 20px;
+  cursor: pointer;
+  transition: all 0.3s;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.sign-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 32px rgba(0,0,0,0.08);
+  border-color: #bfdbfe;
+}
+
+.sign-card.active {
+  border-color: #2563eb;
+  box-shadow: 0 8px 24px rgba(37,99,235,0.15);
+}
+
+.sign-letter-box {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: white;
+  flex-shrink: 0;
+}
+
+.sign-info { flex: 1; }
+
+.sign-letter-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+
+.sign-desc {
+  font-size: 0.88rem;
+  color: #374151;
+  line-height: 1.5;
+}
+
+.sign-tip {
+  width: 100%;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-top: 4px;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+
+.tip-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #2563eb;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+
+.tip-text { font-size: 0.85rem; color: #1e3a5f; }
+
+.dict-empty {
+  text-align: center;
+  color: #94a3b8;
+  font-size: 1rem;
+  padding: 60px 0;
+}
+
+.dict-info-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  padding: 36px;
+}
+
+.dict-info-box h2 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 24px;
+}
+
+.info-steps { display: flex; flex-direction: column; gap: 14px; }
+
+.info-step {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 0.9rem;
+  color: #374151;
+}
+
+.info-num {
+  width: 28px;
+  height: 28px;
+  background: linear-gradient(135deg, #1e3a5f, #2563eb);
+  color: white;
+  border-radius: 50%;
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .dict-hero { padding: 60px 24px; }
+  .dict-body { padding: 40px 20px; }
+  .dict-hero h1 { font-size: 2rem; }
+  .dict-grid { grid-template-columns: 1fr; }
+}
