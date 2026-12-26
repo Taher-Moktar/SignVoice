@@ -1,0 +1,41 @@
+# Environnement et secrets
+.env
+.env.*
+!.env.example
+frontend/.env
+!frontend/.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Bases de données locales
+instance/
+*.db
+*.sqlite3
+
+# Données et modèles (trop lourds pour Git : voir Releases / Kaggle)
+data/
+lstm_data/
+*.keras
+*.h5
+*.tflite
+*.task
+*.pt
+
+# Exports et pages enregistrées
+*.html
+!frontend/public/index.html
+*_files/
+
+# Node
+node_modules/
+frontend/build/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

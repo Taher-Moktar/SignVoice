@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import './Leaderboard.css';
+import { AUTH_API_URL } from '../config';
 
 function Leaderboard() {
   const { user } = useAuth();
@@ -8,7 +9,7 @@ function Leaderboard() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('http://localhost:5001/api/leaderboard')
+    fetch(`${AUTH_API_URL}/api/leaderboard`)
       .then(r => r.json())
       .then(data => {
         if (data.success) setBoard(data.leaderboard);

@@ -1,6 +1,7 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import './Demo.css';
+import { PREDICT_API_URL } from '../config';
 
 const WORD_SUGGESTIONS = {
   'A': ['Au revoir', 'Aide', 'Aller', 'Ami'],
@@ -106,7 +107,7 @@ function Demo() {
     }
   }, [formedWord]);
 
-  // Synthèse vocale — lit le MOT COMPLET
+  // Synthèse vocale - lit le MOT COMPLET
   const speakText = useCallback((text) => {
     if (!text || !text.trim()) return;
     window.speechSynthesis.cancel();
@@ -130,7 +131,7 @@ function Demo() {
     const imageData = canvas.toDataURL('image/jpeg', 0.8);
 
     try {
-      const response = await fetch('http://localhost:5000/predict', {
+      const response = await fetch(`${PREDICT_API_URL}/predict`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ image: imageData })
@@ -200,7 +201,7 @@ function Demo() {
                 pauseTimerRef.current = setTimeout(() => {
                   const wordToSpeak = currentWordRef.current;
                   if (wordToSpeak && wordToSpeak.trim().length > 0) {
-                    // Lit le MOT COMPLET — pas lettre par lettre
+                    // Lit le MOT COMPLET - pas lettre par lettre
                     speakText(wordToSpeak);
                     setFullText(old =>
                       old + (old ? ' ' : '') + wordToSpeak

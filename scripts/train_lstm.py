@@ -7,18 +7,18 @@ from tensorflow.keras.utils import to_categorical
 from tensorflow.keras.callbacks import EarlyStopping, ModelCheckpoint
 import json
 
-# ═══════════════════════════════════════
+from pathlib import Path
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+
 # CONFIGURATION
-# ═══════════════════════════════════════
 MOTS = ['hello', 'thanks', 'yes', 'no', 'goodbye', 'help', 'water', 'eat', 'love', 'please']
 NB_SEQUENCES = 30
 NB_FRAMES = 30
-DATA_DIR = 'C:/sign_language_project/data/lstm_data'
-MODELS_DIR = 'C:/sign_language_project/models'
+DATA_DIR = str(ROOT_DIR / 'data' / 'lstm_data')
+MODELS_DIR = str(ROOT_DIR / 'models')
 
-# ═══════════════════════════════════════
 # CHARGER LES DONNÉES
-# ═══════════════════════════════════════
 print("Chargement des données...")
 X = []
 y = []
@@ -36,19 +36,15 @@ for label, mot in enumerate(MOTS):
 X = np.array(X)  # (300, 30, 63)
 y = to_categorical(y, num_classes=len(MOTS))
 
-print(f"✅ Données chargées — X shape: {X.shape}")
+print(f"✅ Données chargées - X shape: {X.shape}")
 
-# ═══════════════════════════════════════
 # SPLIT TRAIN/TEST
-# ═══════════════════════════════════════
 X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, random_state=42
 )
 print(f"Train: {X_train.shape} | Test: {X_test.shape}")
 
-# ═══════════════════════════════════════
 # MODÈLE LSTM
-# ═══════════════════════════════════════
 print("\nConstruction du modèle LSTM...")
 
 model = Sequential([
@@ -71,9 +67,7 @@ model.compile(
 
 model.summary()
 
-# ═══════════════════════════════════════
 # ENTRAÎNEMENT
-# ═══════════════════════════════════════
 print("\n🚀 Entraînement...")
 
 history = model.fit(
@@ -92,9 +86,7 @@ history = model.fit(
     ]
 )
 
-# ═══════════════════════════════════════
 # ÉVALUATION
-# ═══════════════════════════════════════
 loss, acc = model.evaluate(X_test, y_test)
 print(f"\n{'='*40}")
 print(f"✅ LSTM ENTRAÎNÉ !")

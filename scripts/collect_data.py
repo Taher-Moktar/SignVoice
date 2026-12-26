@@ -6,34 +6,32 @@ from mediapipe.tasks.python import vision
 import os
 import time
 
-# ═══════════════════════════════════════
+from pathlib import Path
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+
 # CONFIGURATION
-# ═══════════════════════════════════════
 MOTS = ['hello', 'thanks', 'yes', 'no', 'goodbye', 'help', 'water', 'eat', 'love', 'please']
 NB_SEQUENCES = 30
 NB_FRAMES = 30
-DATA_DIR = 'C:/sign_language_project/data/lstm_data'
+DATA_DIR = str(ROOT_DIR / 'data' / 'lstm_data')
 
 # Créer les dossiers
 for mot in MOTS:
     for seq in range(NB_SEQUENCES):
         os.makedirs(f'{DATA_DIR}/{mot}/{seq}', exist_ok=True)
 
-# ═══════════════════════════════════════
 # TÉLÉCHARGER LE MODÈLE MEDIAPIPE
-# ═══════════════════════════════════════
 import urllib.request
 
-model_path = 'C:/sign_language_project/hand_landmarker.task'
+model_path = str(ROOT_DIR / 'models' / 'hand_landmarker.task')
 if not os.path.exists(model_path):
     print("Téléchargement du modèle MediaPipe...")
     url = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'
     urllib.request.urlretrieve(url, model_path)
     print("✅ Modèle téléchargé !")
 
-# ═══════════════════════════════════════
 # INITIALISER MEDIAPIPE
-# ═══════════════════════════════════════
 BaseOptions = mp.tasks.BaseOptions
 HandLandmarker = mp.tasks.vision.HandLandmarker
 HandLandmarkerOptions = mp.tasks.vision.HandLandmarkerOptions
@@ -45,9 +43,7 @@ options = HandLandmarkerOptions(
     num_hands=1
 )
 
-# ═══════════════════════════════════════
 # FONCTION EXTRACTION LANDMARKS
-# ═══════════════════════════════════════
 def extract_landmarks(frame, detector):
     rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
     mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
@@ -57,11 +53,9 @@ def extract_landmarks(frame, detector):
         return np.array([[p.x, p.y, p.z] for p in lm]).flatten()
     return np.zeros(63)
 
-# ═══════════════════════════════════════
 # COLLECTE
-# ═══════════════════════════════════════
 cap = cv2.VideoCapture(0)
-print("🎬 Collecte de données — Appuie sur Q pour quitter")
+print("🎬 Collecte de données - Appuie sur Q pour quitter")
 
 with HandLandmarker.create_from_options(options) as detector:
     for mot in MOTS:

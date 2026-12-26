@@ -4,35 +4,33 @@ import numpy as np
 from PIL import Image
 import json, io, base64, os
 import tensorflow as tf
+
+from config import settings
 import mediapipe as mp
 import urllib.request
 from mediapipe.tasks import python
 from mediapipe.tasks.python import vision
 
 app = Flask(__name__)
-CORS(app)
+CORS(app, origins=settings.CORS_ORIGINS)
 
-# ═══════════════════════════════════════
 # CHARGEMENT MODELE TFLITE
-# ═══════════════════════════════════════
 print("Chargement du modele TFLite...")
 interpreter = tf.lite.Interpreter(
-    model_path='C:/sign_language_project/models/best_model_final.tflite'
+    model_path=str(settings.MODELS_DIR / 'best_model_final.tflite')
 )
 interpreter.allocate_tensors()
 input_details = interpreter.get_input_details()
 output_details = interpreter.get_output_details()
 
-with open('C:/sign_language_project/models/class_indices.json', 'r') as f:
+with open(settings.MODELS_DIR / 'class_indices.json', 'r') as f:
     class_indices = json.load(f)
 
-print(f"Modele charge — {len(class_indices)} classes")
+print(f"Modele charge - {len(class_indices)} classes")
 
-# ═══════════════════════════════════════
 # CHARGEMENT MEDIAPIPE
-# ═══════════════════════════════════════
 print("Chargement MediaPipe...")
-model_path = 'C:/sign_language_project/hand_landmarker.task'
+model_path = str(settings.MODELS_DIR / 'hand_landmarker.task')
 if not os.path.exists(model_path):
     print("Telechargement modele MediaPipe...")
     urllib.request.urlretrieve(
@@ -52,11 +50,9 @@ options = HandLandmarkerOptions(
     num_hands=1
 )
 hands_detector = HandLandmarker.create_from_options(options)
-print(f"Pret — {len(class_indices)} classes")
+print(f"Pret - {len(class_indices)} classes")
 
-# ═══════════════════════════════════════
 # FONCTIONS
-# ═══════════════════════════════════════
 def predict_image(img_array):
     interpreter.set_tensor(input_details[0]['index'], img_array)
     interpreter.invoke()
@@ -81,9 +77,7 @@ def crop_hand(image_pil):
             return Image.fromarray(hand_crop), True
     return image_pil, False
 
-# ═══════════════════════════════════════
 # ENDPOINTS
-# ═══════════════════════════════════════
 @app.route('/health', methods=['GET'])
 def health():
     return jsonify({
@@ -111,7 +105,7 @@ def predict():
         image = image.resize((224, 224))
         img_array = np.array(image).astype(np.float32)
 
-        # Pretraitement EfficientNet — CRUCIAL
+        # Pretraitement EfficientNet - CRUCIAL
         img_array = tf.keras.applications.efficientnet.preprocess_input(img_array)
         img_array = np.expand_dims(img_array, axis=0)
 
@@ -142,9 +136,7 @@ def predict():
     except Exception as e:
         return jsonify({'success': False, 'error': str(e)}), 500
 
-# ═══════════════════════════════════════
 # LANCEMENT
-# ═══════════════════════════════════════
 if __name__ == '__main__':
-    print("Flask sur http://localhost:5000")
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    print(f"Flask sur http://localhost:{settings.PREDICT_PORT}")
+    app.run(debug=settings.DEBUG, host=settings.HOST, port=settings.PREDICT_PORT)

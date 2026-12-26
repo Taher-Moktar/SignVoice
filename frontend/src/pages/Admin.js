@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
-import './Admin.js';
+import './Admin.css';
+import { AUTH_API_URL } from '../config';
 
 function Admin() {
   const { user, getToken } = useAuth();
@@ -18,7 +19,7 @@ function Admin() {
 
   const fetchUsers = async () => {
     try {
-      const res = await fetch('http://localhost:5001/api/admin/users', {
+      const res = await fetch(`${AUTH_API_URL}/api/admin/users`, {
         headers: { 'Authorization': `Bearer ${getToken()}` }
       });
       const data = await res.json();
@@ -29,7 +30,7 @@ function Admin() {
 
   const fetchStats = async () => {
     try {
-      const res = await fetch('http://localhost:5001/api/admin/stats', {
+      const res = await fetch(`${AUTH_API_URL}/api/admin/stats`, {
         headers: { 'Authorization': `Bearer ${getToken()}` }
       });
       const data = await res.json();
@@ -40,7 +41,7 @@ function Admin() {
   const deleteUser = async (userId) => {
     if (!window.confirm('Supprimer cet utilisateur ?')) return;
     try {
-      const res = await fetch(`http://localhost:5001/api/admin/users/${userId}`, {
+      const res = await fetch(`${AUTH_API_URL}/api/admin/users/${userId}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${getToken()}` }
       });
@@ -53,7 +54,7 @@ function Admin() {
     const newPwd = prompt('Nouveau mot de passe :');
     if (!newPwd) return;
     try {
-      const res = await fetch(`http://localhost:5001/api/admin/users/${userId}/reset-password`, {
+      const res = await fetch(`${AUTH_API_URL}/api/admin/users/${userId}/reset-password`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${getToken()}`,

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import './Login.css';
 import './ForgotPassword.css';
+import { AUTH_API_URL } from '../config';
 
 function ForgotPassword() {
   const navigate = useNavigate();
@@ -18,7 +19,7 @@ function ForgotPassword() {
     setError('');
     setLoading(true);
     try {
-      const res = await fetch('http://localhost:5001/api/forgot-password', {
+      const res = await fetch(`${AUTH_API_URL}/api/forgot-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email })
@@ -40,7 +41,7 @@ function ForgotPassword() {
     setError('');
     setLoading(true);
     try {
-      const res = await fetch('http://localhost:5001/api/verify-reset-code', {
+      const res = await fetch(`${AUTH_API_URL}/api/verify-reset-code`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, code })
@@ -70,7 +71,7 @@ function ForgotPassword() {
     }
     setLoading(true);
     try {
-      const res = await fetch('http://localhost:5001/api/reset-password', {
+      const res = await fetch(`${AUTH_API_URL}/api/reset-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, code, password })
@@ -112,7 +113,7 @@ function ForgotPassword() {
           ))}
         </div>
 
-        {/* Étape 1 — Email */}
+        {/* Étape 1 - Email */}
         {step === 1 && (
           <>
             <h1>Mot de passe oublié</h1>
@@ -140,7 +141,7 @@ function ForgotPassword() {
           </>
         )}
 
-        {/* Étape 2 — Code */}
+        {/* Étape 2 - Code */}
         {step === 2 && (
           <>
             <h1>Vérification</h1>
@@ -168,7 +169,7 @@ function ForgotPassword() {
           </>
         )}
 
-        {/* Étape 3 — Nouveau mot de passe */}
+        {/* Étape 3 - Nouveau mot de passe */}
         {step === 3 && (
           <>
             <h1>Nouveau mot de passe</h1>
@@ -211,7 +212,7 @@ function ForgotPassword() {
           </>
         )}
 
-        {/* Étape 4 — Succès */}
+        {/* Étape 4 - Succès */}
         {step === 4 && (
           <div className="fp-done">
             <div className="fp-done-icon">✓</div>

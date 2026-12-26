@@ -79,7 +79,7 @@ function About() {
                 <div className="team-name">Taher Mokhtar</div>
                 <div className="team-role">{t('about.student')}</div>
                 <div className="team-specialty">Génie Informatique Industrielle</div>
-                <div className="team-school">ENET'Com Sfax — 2024/2025</div>
+                <div className="team-school">ENET'Com Sfax</div>
                 <div className="team-tags">
                   <span>Deep Learning</span>
                   <span>Computer Vision</span>
@@ -131,8 +131,8 @@ function About() {
           </div>
           <div className="footer-divider"></div>
           <div className="footer-info">
-            <div>Projet de Fin d'Année — Cycle Ingénieur</div>
-            <div>ENET'Com Sfax — 2025/2026</div>
+            <div>Projet personnel</div>
+            <div>ENET'Com Sfax, 2026</div>
             <div>Taher Mokhtar · Encadrante : Nebrasse Ellouze</div>
           </div>
         </div>

@@ -1,0 +1,11 @@
+.git
+.env
+.env.*
+!.env.example
+frontend
+data
+docs
+scripts
+**/__pycache__
+**/instance
+*.db

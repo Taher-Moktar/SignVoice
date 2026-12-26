@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import './Quiz.css';
+import { AUTH_API_URL } from '../config';
 
 const QUESTIONS = [
   { q: 'Quel geste représente la lettre A ?', options: ['Poing fermé', 'Main ouverte', 'Index pointé', 'Deux doigts en V'], answer: 0 },
@@ -61,7 +62,7 @@ function Quiz() {
   const saveScore = async () => {
     if (!user) return;
     try {
-      const res = await fetch('http://localhost:5001/api/quiz/save', {
+      const res = await fetch(`${AUTH_API_URL}/api/quiz/save`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

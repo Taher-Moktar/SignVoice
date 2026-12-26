@@ -5,25 +5,28 @@ from flask_bcrypt import Bcrypt
 from flask_jwt_extended import JWTManager, create_access_token, jwt_required, get_jwt_identity
 from flask_mail import Mail, Message
 from datetime import datetime, timedelta
+from functools import wraps
 import random
+import secrets
 import string
 import os
 
-app = Flask(__name__)
-CORS(app)
+from config import settings
 
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///signvoice.db'
+app = Flask(__name__)
+CORS(app, origins=settings.CORS_ORIGINS)
+
+app.config['SQLALCHEMY_DATABASE_URI'] = settings.DATABASE_URL
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-app.config['JWT_SECRET_KEY'] = 'change_me'
+app.config['JWT_SECRET_KEY'] = settings.JWT_SECRET_KEY
 app.config['JWT_ACCESS_TOKEN_EXPIRES'] = timedelta(days=7)
 
-# Configuration email Gmail
-app.config['MAIL_SERVER'] = 'smtp.gmail.com'
-app.config['MAIL_PORT'] = 587
+app.config['MAIL_SERVER'] = settings.MAIL_SERVER
+app.config['MAIL_PORT'] = settings.MAIL_PORT
 app.config['MAIL_USE_TLS'] = True
-app.config['MAIL_USERNAME'] = 'votre.email@gmail.com'
-app.config['MAIL_PASSWORD'] = 'votre_mot_de_passe_app'
-app.config['MAIL_DEFAULT_SENDER'] = 'votre.email@gmail.com'
+app.config['MAIL_USERNAME'] = settings.MAIL_USERNAME
+app.config['MAIL_PASSWORD'] = settings.MAIL_PASSWORD
+app.config['MAIL_DEFAULT_SENDER'] = settings.MAIL_USERNAME
 
 db = SQLAlchemy(app)
 bcrypt = Bcrypt(app)
@@ -32,9 +35,11 @@ mail = Mail(app)
 
 reset_codes = {}
 
-# ═══════════════════════════════════════
+def current_user_id() -> int:
+    """Identifiant de l'utilisateur du token (stocké en str, comme l'exige la norme JWT)."""
+    return int(get_jwt_identity())
+
 # MODELES
-# ═══════════════════════════════════════
 
 class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -63,9 +68,7 @@ class DailyChallenge(db.Model):
     completed = db.Column(db.Boolean, default=False)
     date = db.Column(db.String(20), nullable=False)
 
-# ═══════════════════════════════════════
 # AUTH
-# ═══════════════════════════════════════
 
 @app.route('/api/register', methods=['POST'])
 def register():
@@ -89,7 +92,7 @@ def register():
         db.session.add(user)
         db.session.commit()
 
-        token = create_access_token(identity=user.id)
+        token = create_access_token(identity=str(user.id))
         return jsonify({
             'success': True,
             'token': token,
@@ -127,7 +130,7 @@ def login():
         user.last_activity = datetime.utcnow()
         db.session.commit()
 
-        token = create_access_token(identity=user.id)
+        token = create_access_token(identity=str(user.id))
         return jsonify({
             'success': True,
             'token': token,
@@ -148,7 +151,7 @@ def login():
 @app.route('/api/me', methods=['GET'])
 @jwt_required()
 def get_me():
-    user_id = get_jwt_identity()
+    user_id = current_user_id()
     user = User.query.get(user_id)
     if not user:
         return jsonify({'success': False, 'message': 'Utilisateur non trouvé'}), 404
@@ -170,7 +173,7 @@ def get_me():
 @jwt_required()
 def save_quiz():
     try:
-        user_id = get_jwt_identity()
+        user_id = current_user_id()
         data = request.get_json()
         score = data.get('score', 0)
         total = data.get('total', 10)
@@ -198,7 +201,7 @@ def save_quiz():
 @jwt_required()
 def add_signs():
     try:
-        user_id = get_jwt_identity()
+        user_id = current_user_id()
         data = request.get_json()
         count = data.get('count', 1)
         user = User.query.get(user_id)
@@ -226,7 +229,7 @@ def leaderboard():
 @app.route('/api/daily-challenge', methods=['GET'])
 @jwt_required()
 def daily_challenge():
-    user_id = get_jwt_identity()
+    user_id = current_user_id()
     today = datetime.utcnow().strftime('%Y-%m-%d')
     letters = list('ABCDEFGHIJKLMNOPQRSTUVWXYZ')
     random.seed(today)
@@ -247,7 +250,7 @@ def daily_challenge():
 @app.route('/api/daily-challenge/complete', methods=['POST'])
 @jwt_required()
 def complete_challenge():
-    user_id = get_jwt_identity()
+    user_id = current_user_id()
     today = datetime.utcnow().strftime('%Y-%m-%d')
     challenge = DailyChallenge.query.filter_by(user_id=user_id, date=today).first()
     if challenge and not challenge.completed:
@@ -262,9 +265,7 @@ def complete_challenge():
 def health():
     return jsonify({'status': 'ok', 'service': 'SignVoice Auth'})
 
-# ═══════════════════════════════════════
 # MOT DE PASSE OUBLIÉ
-# ═══════════════════════════════════════
 
 @app.route('/api/forgot-password', methods=['POST'])
 def forgot_password():
@@ -276,7 +277,7 @@ def forgot_password():
         if not user:
             return jsonify({'success': False, 'message': 'Aucun compte avec cet email'}), 404
 
-        code = ''.join(random.choices(string.digits, k=6))
+        code = ''.join(secrets.choice(string.digits) for _ in range(6))
         reset_codes[email] = {
             'code': code,
             'expires': datetime.utcnow() + timedelta(minutes=10),
@@ -361,12 +362,21 @@ def reset_password_route():
     except Exception as e:
         return jsonify({'success': False, 'message': str(e)}), 500
 
-# ═══════════════════════════════════════
 # ADMIN
-# ═══════════════════════════════════════
+
+def admin_required(fn):
+    """Autorise uniquement les comptes dont l'email figure dans ADMIN_EMAILS."""
+    @wraps(fn)
+    @jwt_required()
+    def wrapper(*args, **kwargs):
+        user = User.query.get(current_user_id())
+        if not user or user.email.lower() not in settings.ADMIN_EMAILS:
+            return jsonify({'success': False, 'message': 'Accès refusé'}), 403
+        return fn(*args, **kwargs)
+    return wrapper
 
 @app.route('/api/admin/users', methods=['GET'])
-@jwt_required()
+@admin_required
 def admin_get_users():
     users = User.query.order_by(User.created_at.desc()).all()
     return jsonify({
@@ -384,7 +394,7 @@ def admin_get_users():
     })
 
 @app.route('/api/admin/stats', methods=['GET'])
-@jwt_required()
+@admin_required
 def admin_stats():
     total_users = User.query.count()
     total_quizzes = QuizResult.query.count()
@@ -404,7 +414,7 @@ def admin_stats():
     })
 
 @app.route('/api/admin/users/<int:user_id>', methods=['DELETE'])
-@jwt_required()
+@admin_required
 def admin_delete_user(user_id):
     user = User.query.get(user_id)
     if not user:
@@ -416,7 +426,7 @@ def admin_delete_user(user_id):
     return jsonify({'success': True, 'message': 'Utilisateur supprimé'})
 
 @app.route('/api/admin/users/<int:user_id>/reset-password', methods=['POST'])
-@jwt_required()
+@admin_required
 def admin_reset_password(user_id):
     data = request.get_json()
     new_password = data.get('password', '')
@@ -429,13 +439,11 @@ def admin_reset_password(user_id):
     db.session.commit()
     return jsonify({'success': True, 'message': f'Mot de passe de {user.username} réinitialisé !'})
 
-# ═══════════════════════════════════════
 # LANCEMENT
-# ═══════════════════════════════════════
 
 if __name__ == '__main__':
     with app.app_context():
         db.create_all()
         print("Base de données créée !")
-    print("Auth server sur http://localhost:5001")
-    app.run(debug=True, host='0.0.0.0', port=5001)
+    print(f"Auth server sur http://localhost:{settings.AUTH_PORT}")
+    app.run(debug=settings.DEBUG, host=settings.HOST, port=settings.AUTH_PORT)

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import './Dashboard.css';
+import { AUTH_API_URL } from '../config';
 
 function Dashboard() {
   const { user, logout, getToken } = useAuth();
@@ -15,7 +16,7 @@ function Dashboard() {
 
   const fetchChallenge = async () => {
     try {
-      const res = await fetch('http://localhost:5001/api/daily-challenge', {
+      const res = await fetch(`${AUTH_API_URL}/api/daily-challenge`, {
         headers: { 'Authorization': `Bearer ${getToken()}` }
       });
       const data = await res.json();
@@ -25,7 +26,7 @@ function Dashboard() {
 
   const completeChallenge = async () => {
     try {
-      const res = await fetch('http://localhost:5001/api/daily-challenge/complete', {
+      const res = await fetch(`${AUTH_API_URL}/api/daily-challenge/complete`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${getToken()}` }
       });
